@@ -141,6 +141,12 @@ export default {
           if (b.kind === "music") (c.music = c.music || []).push(it); else c.items.push(it);
           return J(await putCfg(env, c));
         }
+        if (p === "/api/admin/delete-all" && req.method === "POST") {
+          const all = c.items; c.items = [];
+          await putCfg(env, c);
+          for (const m of all) { try { await delMedia(env, m); } catch (_) {} }
+          return J(c);
+        }
         if (p === "/api/admin/delete" && req.method === "POST") {
           const b = await req.json();
           const m = c.items.find(i => i.id === b.id) || (c.music || []).find(i => i.id === b.id);

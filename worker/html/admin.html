@@ -41,7 +41,7 @@ textarea{width:100%;min-height:70px}
 <div class="card"><h2>הוספת הודעת טקסט</h2>
 <div class="row"><input type="text" id="tname" placeholder="שם פנימי (לא מוצג)" style="width:180px"><input type="color" id="tbg" value="#14213d" title="רקע"><input type="color" id="tfg" value="#ffffff" title="טקסט"></div>
 <textarea id="ttext" placeholder="הטקסט שיוצג על המסך"></textarea><button id="addText" class="green" style="margin-top:8px">הוסף הודעה</button></div>
-<div class="card"><h2>מה מוצג על המסך (גרור כדי לשנות סדר)</h2><div id="list"></div><div id="emptyList" class="small">אין עדיין תוכן.</div></div>
+<div class="card"><h2>מה מוצג על המסך (גרור כדי לשנות סדר)</h2><div id="list"></div><div id="emptyList" class="small">אין עדיין תוכן.</div><button id="delAll" class="sec" style="margin-top:10px;color:#c53030">מחק הכל (כל הכרטיסיות)</button></div>
 <div class="card"><h2>מוזיקת רקע</h2>
 <div class="row"><input type="file" id="mfile" multiple accept="audio/*"><label>עוצמה <input type="range" id="mvol" min="0" max="1" step="0.05"></label></div>
 <div id="mlist" style="margin-top:8px"></div><div class="small">המוזיקה מושתקת אוטומטית בזמן סרטון עם קול.</div></div>
@@ -99,6 +99,7 @@ function bind(){
     it.ondragend=function(){it.classList.remove('drag');dragEl=null};
     it.ondragover=function(e){e.preventDefault();if(!dragEl||dragEl===it)return;var r=it.getBoundingClientRect();list.insertBefore(dragEl,(e.clientY-r.top)>r.height/2?it.nextSibling:it)};
   })}
+$('delAll').onclick=function(){if(!C.items.length)return;if(!confirm('למחוק את כל התוכן מהמסך? אי אפשר לבטל.'))return;if(!confirm('בטוח? כל התמונות, הסרטונים וההודעות יימחקו.'))return;api('/api/admin/delete-all',{method:'POST',body:'{}'}).then(function(c){C=c;render();say('הכל נמחק.')}).catch(function(e){say(e.message,1)})};
 $('addText').onclick=function(){if(!$('ttext').value.trim())return;collect();api('/api/admin/text',{method:'POST',body:JSON.stringify({name:$('tname').value||'הודעה',text:$('ttext').value,bg:$('tbg').value,fg:$('tfg').value})}).then(function(c){C=c;$('ttext').value='';$('tname').value='';render();say('ההודעה נוספה. לחץ שמור.')}).catch(function(e){say(e.message,1)})};
 // uploads
 function resizeImage(file){return new Promise(function(res,rej){
