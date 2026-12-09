@@ -157,6 +157,16 @@ export default {
         }
         return J({ error: "not found" }, 404);
       }
+      if (p === "/app.apk") {
+        const buf = await env.SCREEN.get("app:apk", "arrayBuffer");
+        if (!buf) return new Response("no apk", { status: 404 });
+        return new Response(buf, { headers: { "content-type": "application/vnd.android.package-archive", "content-length": String(buf.byteLength), "cache-control": "no-store", "content-disposition": "attachment; filename=BeitMidrashScreen.apk" } });
+      }
+      if (p === "/api/app-version") {
+        const v = await env.SCREEN.get("app:version", "json");
+        if (!v) return J({ error: "no version" }, 404);
+        return new Response(JSON.stringify(v), { headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" } });
+      }
       return new Response("not found", { status: 404 });
     } catch (e) { return J({ error: String(e && e.message || e) }, 500); }
   },

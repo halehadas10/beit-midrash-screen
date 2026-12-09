@@ -14,15 +14,13 @@ import java.io.InputStream;
 import java.io.OutputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 
-import org.json.JSONArray;
 import org.json.JSONObject;
 
 /** Checks GitHub's latest release and installs a newer APK through PackageInstaller. */
 public class Updater {
-    static final String API = "https://api.github.com/repos/halehadas10/beit-midrash-screen/releases/latest";
+    static final String API = "https://beit-midrash-screen.aleh-hadas.workers.dev/api/app-version";
+    static final String APK = "https://beit-midrash-screen.aleh-hadas.workers.dev/app.apk";
     private static volatile boolean running = false;
 
     public static void check(final Activity a) {
@@ -49,18 +47,11 @@ public class Updater {
 
     private static void doCheck(final Activity a) throws Exception {
         JSONObject rel = new JSONObject(get(API));
-        Matcher m = Pattern.compile("1\\.0\\.(\\d+)").matcher(rel.optString("name", ""));
-        if (!m.find()) return;
-        int remote = Integer.parseInt(m.group(1));
+        int remote = rel.optInt("version", 0);
+        if (remote <= 0) return;
         int local = a.getPackageManager().getPackageInfo(a.getPackageName(), 0).versionCode;
         if (remote <= local) return;
-        String apkUrl = null;
-        JSONArray assets = rel.optJSONArray("assets");
-        if (assets != null) for (int i = 0; i < assets.length(); i++) {
-            JSONObject x = assets.getJSONObject(i);
-            if (x.optString("name").endsWith(".apk")) apkUrl = x.optString("browser_download_url");
-        }
-        if (apkUrl == null) return;
+        String apkUrl = APK;
         if (Build.VERSION.SDK_INT >= 26 && !a.getPackageManager().canRequestPackageInstalls()) {
             SharedPreferences p = a.getSharedPreferences("s", Context.MODE_PRIVATE);
             long last = p.getLong("askedInstall", 0);
